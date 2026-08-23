@@ -3,7 +3,7 @@
 
 **Prepared for:** Executive Leadership & Founder  
 **Project:** Indian Multilingual Voice & Chat Assistant  
-**Stack:** Python 3.10+, Starlette, Uvicorn, LangGraph, Sarvam AI (STT/TTS), Groq / Gemini / OpenAI-compatible LLMs, Redis, Vanilla JS/HTML5 Audio Engine  
+**Stack:** Python 3.10+, Starlette, Uvicorn, LangGraph, Sarvam AI (STT/TTS), Groq / Gemini / OpenAI-compatible LLMs, Vanilla JS/HTML5 Audio Engine  
 **Version:** 1.0.0-Production  
 
 ---
