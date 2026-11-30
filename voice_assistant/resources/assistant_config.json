@@ -1,0 +1,177 @@
+{
+  "server": {
+    "port_env": "VOICE_ASSISTANT_PORT",
+    "default_port": 8081
+  },
+  "assistant": {
+    "tone_env": "VOICE_ASSISTANT_TONE",
+    "default_tone": "natural Indian conversational tone, crisp and helpful",
+    "memory_max_turns_env": "VOICE_MEMORY_MAX_TURNS",
+    "default_memory_max_turns": 12,
+    "memory_backend_env": "VOICE_MEMORY_BACKEND",
+    "default_memory_backend": "memory",
+    "redis_url_env": "REDIS_URL",
+    "redis_key_prefix_env": "VOICE_REDIS_KEY_PREFIX",
+    "default_redis_key_prefix": "voice_assistant:session",
+    "redis_ttl_seconds_env": "VOICE_REDIS_TTL_SECONDS",
+    "default_redis_ttl_seconds": 0,
+    "enable_language_llm_env": "VOICE_ENABLE_LANGUAGE_LLM",
+    "default_enable_language_llm": true,
+    "enable_review_llm_env": "VOICE_ENABLE_REVIEW_LLM",
+    "default_enable_review_llm": "auto",
+    "enable_tts_env": "VOICE_ENABLE_TTS",
+    "default_enable_tts": true,
+    "max_reply_chars_env": "VOICE_MAX_REPLY_CHARS",
+    "default_max_reply_chars": 1900,
+    "default_language_selector": "auto"
+  },
+  "intents": {
+    "options": ["qa", "follow_up", "task_help", "smalltalk", "clarification"],
+    "default_intent": "qa",
+    "default_response_strategy": "answer_directly_with_context",
+    "clarification_intent": "clarification",
+    "clarification_strategy": "ask_one_specific_follow_up",
+    "follow_up_intent": "follow_up",
+    "follow_up_strategy": "answer_using_recent_context",
+    "question_markers": ["?", "？", "क्या", "kaise", "kya", "why", "how", "what", "when", "where", "who"]
+  },
+  "llm": {
+    "provider_env": "VOICE_LLM_PROVIDER",
+    "default_provider": "groq",
+    "generic_api_key_env": "VOICE_LLM_API_KEY",
+    "timeout_env": "VOICE_LLM_TIMEOUT_SECONDS",
+    "default_timeout_seconds": 20,
+    "temperature_env": "VOICE_LLM_TEMPERATURE",
+    "default_temperature": 0.35,
+    "max_tokens_env": "VOICE_LLM_MAX_TOKENS",
+    "default_max_tokens": 700,
+    "json_mode_env": "VOICE_LLM_JSON_MODE",
+    "default_json_mode": true,
+    "providers": {
+      "groq": {
+        "api_key_env": "GROQ_API_KEY",
+        "base_url_env": "GROQ_BASE_URL",
+        "model_env": "GROQ_MODEL",
+        "default_base_url": "https://api.groq.com/openai/v1",
+        "default_model": "llama-3.3-70b-versatile"
+      },
+      "gemini": {
+        "api_key_env": "GEMINI_API_KEY",
+        "base_url_env": "GEMINI_BASE_URL",
+        "model_env": "GEMINI_MODEL",
+        "default_base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "default_model": "gemini-3.7-flash"
+      },
+      "openai-compatible": {
+        "api_key_env": "VOICE_LLM_API_KEY",
+        "base_url_env": "VOICE_LLM_BASE_URL",
+        "model_env": "VOICE_LLM_MODEL",
+        "default_base_url": "http://localhost:8000/v1",
+        "default_model": "local-model"
+      }
+    }
+  },
+  "sarvam": {
+    "api_key_envs": ["SARVAM_API_KEY", "SARVAM_API_SUBSCRIPTION_KEY"],
+    "base_url_env": "SARVAM_API_BASE_URL",
+    "default_base_url": "https://api.sarvam.ai",
+    "stt_model_env": "SARVAM_STT_MODEL",
+    "default_stt_model": "saaras:v3",
+    "stt_mode_env": "SARVAM_STT_MODE",
+    "default_stt_mode": "codemix",
+    "stt_language_code_env": "SARVAM_STT_LANGUAGE_CODE",
+    "default_stt_language_code": "unknown",
+    "tts_model_env": "SARVAM_TTS_MODEL",
+    "default_tts_model": "bulbul:v3",
+    "tts_language_code_env": "SARVAM_TTS_LANGUAGE_CODE",
+    "default_tts_language_code": "en-IN",
+    "tts_speaker_env": "SARVAM_TTS_SPEAKER",
+    "default_tts_speaker": "shubh",
+    "tts_sample_rate_env": "SARVAM_TTS_SAMPLE_RATE",
+    "default_tts_sample_rate": 24000,
+    "tts_pace_env": "SARVAM_TTS_PACE",
+    "default_tts_pace": 1,
+    "timeout_env": "SARVAM_TIMEOUT_SECONDS",
+    "default_timeout_seconds": 25
+  },
+  "languages": {
+    "options": [
+      {
+        "value": "auto",
+        "label": "Auto",
+        "stt_language_code": "unknown",
+        "stt_mode": "codemix",
+        "style": "english",
+        "reply_language": "English",
+        "tts_language_code": "en-IN"
+      },
+      {
+        "value": "en-IN",
+        "aliases": ["english"],
+        "label": "English",
+        "stt_language_code": "en-IN",
+        "stt_mode": "transcribe",
+        "style": "english",
+        "reply_language": "English",
+        "tts_language_code": "en-IN"
+      },
+      {
+        "value": "hi-IN",
+        "aliases": ["hindi"],
+        "label": "Hindi",
+        "stt_language_code": "hi-IN",
+        "stt_mode": "transcribe",
+        "style": "hindi",
+        "reply_language": "Hindi",
+        "tts_language_code": "hi-IN"
+      },
+      {
+        "value": "hinglish",
+        "aliases": ["hi-en", "codemix"],
+        "label": "Hinglish",
+        "stt_language_code": "unknown",
+        "stt_mode": "codemix",
+        "style": "hinglish",
+        "reply_language": "Hinglish",
+        "tts_language_code": "hi-IN"
+      }
+    ],
+    "styles": ["english", "hindi", "hinglish"],
+    "style_for_devanagari": "hindi",
+    "style_for_mixed_script": "hinglish",
+    "style_for_terms": "hinglish",
+    "valid_language_codes": ["unknown", "en-IN", "hi-IN"],
+    "script_ranges": {
+      "devanagari": [2304, 2431],
+      "latin_upper": [65, 90],
+      "latin_lower": [97, 122]
+    },
+    "hinglish_terms": [
+      "kya",
+      "kaise",
+      "hai",
+      "hain",
+      "ho",
+      "mera",
+      "meri",
+      "mujhe",
+      "aap",
+      "tum",
+      "bhai",
+      "yaar",
+      "nahi",
+      "nahin",
+      "matlab",
+      "kyun",
+      "karo",
+      "karna",
+      "batao",
+      "samjhao",
+      "thoda",
+      "jaldi",
+      "theek",
+      "acha",
+      "accha"
+    ]
+  }
+}

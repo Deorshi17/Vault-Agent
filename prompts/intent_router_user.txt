@@ -1,0 +1,5 @@
+User text: {user_text}
+Conversation history: {history}
+Language style: {language_style}
+Reply language: {reply_language}
+Allowed intents: {allowed_intents}

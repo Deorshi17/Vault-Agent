@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Indian Voice Assistant</title>
+    <link rel="stylesheet" href="/voice/static/styles.css?v=fit-4" />
+    <script defer src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="/voice/static/app.js?v=mode-routing-8"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="conversation" aria-label="Assistant conversation">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Multilingual AI Voice</p>
+            <h1>Indian Voice Assistant</h1>
+          </div>
+          <div class="top-actions">
+            <button id="resetBtn" class="icon-btn" type="button" title="Reset conversation">
+              <i data-lucide="rotate-ccw"></i>
+              <span>Reset</span>
+            </button>
+          </div>
+        </header>
+
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+
+        <form id="chatForm" class="composer">
+          <div class="toolbar">
+            <label>
+              <span>Language</span>
+              <select id="languageSelect"></select>
+            </label>
+          </div>
+
+          <div class="input-row">
+            <button id="recordBtn" class="record-btn" type="button" title="Start hands-free voice mode">
+              <i data-lucide="mic"></i>
+              <span>Voice mode</span>
+            </button>
+            <textarea
+              id="textInput"
+              rows="1"
+              placeholder="Ask me anything..."
+              aria-label="Message"
+            ></textarea>
+            <button id="sendBtn" class="send-btn" type="submit" title="Send message">
+              <i data-lucide="send"></i>
+              <span>Send</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="side-panel" aria-label="Runtime details">
+        <section class="status-panel">
+          <div class="panel-title">
+            <i data-lucide="activity"></i>
+            <h2>Runtime</h2>
+          </div>
+          <dl id="runtimeStatus" class="runtime-grid"></dl>
+        </section>
+
+        <section class="voice-panel">
+          <div class="panel-title">
+            <i data-lucide="audio-lines"></i>
+            <h2>Voice</h2>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p id="recordingStatus" class="muted">Ready</p>
+        </section>
+
+        <section class="trace-panel">
+          <div class="panel-title">
+            <i data-lucide="network"></i>
+            <h2>Agents</h2>
+          </div>
+          <ol id="traceList" class="trace-list"></ol>
+        </section>
+      </aside>
+    </main>
+  </body>
+</html>

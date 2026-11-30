@@ -1,0 +1,4 @@
+User asked: {user_text}
+
+Draft answer:
+{response_text}

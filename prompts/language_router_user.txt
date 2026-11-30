@@ -1,0 +1,6 @@
+User text: {user_text}
+Requested language selector: {requested_language}
+STT language code: {stt_language_code}
+Allowed language codes: {valid_language_codes}
+Allowed styles: {valid_styles}
+Configured language options: {language_options}
