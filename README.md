@@ -1,24 +1,23 @@
-# Executive Technical Specification & Workflow Documentation
+# Technical Specification & Workflow Documentation
 ## Indian Multilingual Voice & Chat Assistant
 
-**Prepared for:** Executive Leadership & Founder  
 **Project:** Indian Multilingual Voice & Chat Assistant  
 **Stack:** Python 3.10+, Starlette, Uvicorn, LangGraph, Sarvam AI (STT/TTS), Groq / Gemini / OpenAI-compatible LLMs, Vanilla JS/HTML5 Audio Engine  
-**Version:** 1.0.0-Production  
+**Version:** 1.0.0  
 
 ---
 
 ## 1. Executive Summary & Value Proposition
 
-The **Indian Multilingual Voice Assistant** is an enterprise-grade, low-latency, multi-agent conversational AI system engineered specifically for Indian accents, multi-dialect linguistic nuances, and code-mixed speech (English, Hindi, and Hinglish). 
+The **Indian Multilingual Voice Assistant** is a low-latency, multi-agent conversational AI system engineered specifically for Indian accents, multi-dialect linguistic nuances, and code-mixed speech (English, Hindi, and Hinglish). 
 
 ### Core Capabilities & Strategic Highlights:
 1. **True Multilingual & Code-Mixed Support (Hinglish):** Designed to handle natural Indian conversations where users switch seamlessly between English and Hindi (`codemix` mode powered by Sarvam AI STT).
 2. **LangGraph Multi-Agent Architecture:** Powered by a 10-specialist agent network running on a compiled StateGraph, replacing rigid sequential logic with dynamic conditional routing, intent classification, quality review, and contextual fallback handling.
-3. **Hands-Free Duplex Voice Experience:** Browser-based hands-free voice mode featuring Web Audio API microphone capture, automatic speech pause detection, instant user interruption (audio cutoff), and natural voice control commands.
+3. **Hands-Free Duplex Voice Experience:** Browser-based hands-free voice mode featuring Web Audio API microphone capture, automatic speech pause detection, and voice stop commands that instantly cut off assistant audio.
 4. **Provider-Agnostic LLM Engine:** Native support for high-speed providers (Groq Llama 3), Google Gemini, and custom local/cloud OpenAI-compatible gateways (vLLM, Ollama, LM Studio).
 5. **Decoupled Prompt & Configuration Management:** Prompts and agent behaviors are externalized into editable `.txt` files under `prompts/` and JSON resources under `voice_assistant/resources/`, enabling zero-code prompt tuning.
-6. **Enterprise Session State & Redis Persistence:** Hybrid state architecture supporting zero-dependency in-memory session tracking or Redis distributed persistence with configurable TTLs.
+6. **Session State & Redis Persistence:** Hybrid state architecture supporting zero-dependency in-memory session tracking or Redis distributed persistence with configurable TTLs.
 
 ---
 
@@ -100,7 +99,7 @@ Instead of executing a monolithic LLM call, the workflow relies on **LangGraph**
 | **`InputAgent`** | `normalize_text` &rarr; `derive_output_flags` | Cleans incoming raw text, validates parameters, and sets flags for voice vs. text output. |
 | **`LanguageAgent`** | `build_fallback_profile` &rarr; `llm_profile/apply_fallback` &rarr; `normalize_profile` | Identifies input language (English, Hindi, Hinglish), maps STT/TTS language codes, and determines response style. |
 | **`ContextAgent`** | `resolve_session` &rarr; `load_history` | Fetches active conversation session memory up to `VOICE_MEMORY_MAX_TURNS`. |
-| **`IntentAgent`** | `build_fallback_intent` &rarr; `llm_intent/apply_fallback` &rarr; `normalize_intent` | Classifies user intent (e.g., QA, Greeting, Smalltalk, Clarification) and evaluates query ambiguity. |
+| **`IntentAgent`** | `build_fallback_intent` &rarr; `llm_intent/apply_fallback` &rarr; `normalize_intent` | Classifies user intent (`qa`, `follow_up`, `task_help`, `smalltalk`, `clarification`) and evaluates query ambiguity. |
 | **`AnswerAgent`** | `build_messages` &rarr; `call_llm` &rarr; `clean_response` | Constructs prompt with historical context & language instructions, invoking the LLM for core response generation. |
 | **`ClarificationAgent`** | `choose_question` &rarr; `set_response` | Synthesizes targeted follow-up queries when `IntentAgent` flags ambiguous intent. |
 | **`ReviewAgent`** | `prepare_review` &rarr; `llm_review/use_draft` &rarr; `limit_text` | (Optional Quality Gate) Audits response text for tone, character length limits, and safety. |
@@ -137,8 +136,8 @@ else:
 ## 4. Comprehensive Folder & Codebase Structure
 
 ```text
-c:\Users\itsyo\Downloads\Final Voice\indian-voice-assistant 2\indian-voice-assistant\
-├── .env                              # Environment configuration (LLM keys, Sarvam keys, Redis URLs)
+vault-agent/
+├── .env                              # Local environment configuration (not committed; see Section 10)
 ├── .gitignore                        # Git exclusion rules
 ├── README.md                         # Quickstart documentation & system overview
 ├── main.py                           # Application entry point (Uvicorn ASGI launcher & Starlette app)
@@ -200,8 +199,8 @@ c:\Users\itsyo\Downloads\Final Voice\indian-voice-assistant 2\indian-voice-assis
     │
     └── static/                       # Frontend UI Assets
         ├── app.js                    # Vanilla JS client logic (Web Audio recording, playback, VAD, visualizer)
-        ├── index.html                # Responsive glassmorphic web page
-        └── styles.css                # Custom CSS styling (dark mode, glassmorphic panels, animations)
+        ├── index.html                # Responsive single-page web UI
+        └── styles.css                # Custom CSS styling (light theme, responsive layout)
 ```
 
 ---
@@ -216,8 +215,8 @@ c:\Users\itsyo\Downloads\Final Voice\indian-voice-assistant 2\indian-voice-assis
 ### B. Text-to-Speech (TTS) Infrastructure
 * **Provider:** Sarvam AI (`bulbul:v3`)
 * **Speaker Voice:** `shubh` (Male/Neutral Indian accent)
-* **Audio Format:** Base64-encoded WAV audio (22,050 Hz sample rate, pace: 1.0).
-* **Audio Trimming & Limits:** Voice reply length is capped at `MAX_VOICE_REPLY_CHARS` (default: 350 chars) to maintain snappy response times and prevent long audio speech delays.
+* **Audio Format:** Base64-encoded WAV audio (24,000 Hz sample rate, pace: 1.0).
+* **Audio Trimming & Limits:** Voice reply length is capped at `VOICE_MAX_REPLY_CHARS` (default: 1900 chars), trimmed at the last sentence boundary, to maintain snappy response times and prevent long audio speech delays.
 
 ### C. Language Detection & Style Modulation
 The system supports three user-selectable language styles:
@@ -269,16 +268,16 @@ The system abstracts LLM operations via `LLMClient` in `voice_assistant/provider
 | Provider Selector | Supported Models | Base URL Configuration |
 | :--- | :--- | :--- |
 | **`groq`** (Default) | `llama-3.3-70b-versatile`, `llama3-8b-8192` | `https://api.groq.com/openai/v1` |
-| **`gemini`** | `gemini-2.0-flash`, `gemini-1.5-flash` | `https://generativelanguage.googleapis.com/v1beta/openai` |
+| **`gemini`** | `gemini-3.7-flash` (default) | `https://generativelanguage.googleapis.com/v1beta/openai` |
 | **`openai-compatible`** | Local vLLM, Ollama, LM Studio, Azure OpenAI | Custom `VOICE_LLM_BASE_URL` |
 
 ---
 
 ## 8. Frontend UI / UX Architecture
 
-The frontend is a single-page web app built with modern glassmorphic aesthetics:
+The frontend is a single-page web app with a clean, responsive light theme:
 * **Duplex Hands-Free Mode:** Pressing "Voice Mode" initiates hands-free listening. The app monitors microphone audio levels using Web Audio API analyzer nodes, automatically sends audio when silence is detected after speech, plays the assistant's voice response, and automatically re-arms the microphone.
-* **Barge-in / User Interruption Handling:** If the assistant is currently speaking and the user begins talking, the browser instantly stops the current audio playback element, maintaining session context for the new query.
+* **Barge-in / User Interruption Handling:** While the assistant is speaking, a browser speech listener watches for stop commands (e.g. "stop voice assistant", "बंद करो"); when one is heard, or when the user presses the mic to speak again, audio playback stops immediately while session context is kept.
 * **LangGraph Trace Visualizer:** Expandable real-time visual execution panel displaying execution timings (in milliseconds) and status pills for every active agent node in the graph (`input_agent`, `intent_agent`, `answer_agent`, `speech_agent`, etc.).
 
 ---
@@ -307,12 +306,12 @@ python scripts/verify_flows.py
 
 ```bash
 # Server Port
-PORT=8081
+VOICE_ASSISTANT_PORT=8081
 
 # LLM Provider Configuration
 VOICE_LLM_PROVIDER=groq
 GROQ_API_KEY=your_groq_api_key_here
-VOICE_LLM_MODEL=llama-3.3-70b-versatile
+GROQ_MODEL=llama-3.3-70b-versatile
 
 # Sarvam Speech API Configuration
 SARVAM_API_KEY=your_sarvam_api_key_here
@@ -344,7 +343,7 @@ Open browser at `http://localhost:8081/voice`.
 
 ---
 
-## 11. Founder Strategic Roadmap & Scalability Horizon
+## 11. Roadmap & Scalability
 
 1. **Streaming Audio Integration (Target: <500ms Latency):** Upgrade from HTTP multipart audio uploads to WebSockets / WebRTC LiveKit streaming to stream TTS audio chunks back to the browser while the LLM generates tokens.
 2. **On-Device WebAssembly Silence Detection:** Integrate client-side Silero VAD via WebAssembly to reduce unnecessary silence network packets.
@@ -352,4 +351,3 @@ Open browser at `http://localhost:8081/voice`.
 4. **Multimodal Capabilities:** Expand graph state to accept visual inputs (documents/images) alongside voice queries.
 
 ---
-*Document prepared for immediate executive review and project submission.*
